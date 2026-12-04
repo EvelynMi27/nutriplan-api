@@ -1,9 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ILike, Repository } from 'typeorm';
-import { Alimento } from './entities/alimento.entity';
-import { CreateAlimentoDto } from './dto/create-alimento.dto';
-import { UpdateAlimentoDto } from './dto/update-alimento.dto';
+import { Alimento } from './entities/alimento.entity.js';
+import { CreateAlimentoDto } from './dto/create-alimento.dto.js';
+import { UpdateAlimentoDto } from './dto/update-alimento.dto.js';
 
 @Injectable()
 export class AlimentosService {

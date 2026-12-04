@@ -12,8 +12,8 @@ export class PlanesService {
     constructor(@InjectRepository(Plan) private readonly repo: Repository<Plan>) { }
 
     // Replica el CHECK (fecha_fin IS NULL OR fecha_fin >= fecha_ini)
-    private validarFechas(ini?: Date, fin?: Date) {
-        if (ini && fin && fin < ini) {
+    private validarFechas(ini?: Date | string, fin?: Date | string) {
+        if (ini && fin && new Date(fin) < new Date(ini)) {
             throw new BadRequestException('fechaFin no puede ser anterior a fechaIni');
         }
     }
@@ -31,6 +31,10 @@ export class PlanesService {
         return this.repo.find({ where: { idPa, status: 'O' }, relations: this.relations });
     }
 
+    findByNutriologo(idNu: number) {
+        return this.repo.find({ where: { idNu, status: 'O' }, relations: this.relations });
+    }
+
     async findOne(id: number) {
         const plan = await this.repo.findOne({
             where: { id, status: 'O' },
@@ -41,6 +45,7 @@ export class PlanesService {
     }
 
     async update(id: number, dto: UpdatePlanDto) {
+        await this.findOne(id); // 404 si no existe o está dado de baja
         const plan = await this.repo.preload({ id, ...dto, feMod: new Date() });
         if (!plan) throw new NotFoundException(`Plan ${id} no encontrado`);
         this.validarFechas(plan.fechaIni, plan.fechaFin);

@@ -1,7 +1,7 @@
 import { Column, Entity, JoinColumn, ManyToOne, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
-import { AuditoriaBase } from '../../common/entities/auditoria-base.entity';
-import { Usuario } from '../../usuarios/entities/usuario.entity';
-import { Consultorio } from '../../consultorio/entities/consultorio.entity';
+import { AuditoriaBase } from '../../base.entity.js';
+import { Usuario } from '../../usuarios/entities/usuario.entity.js';
+import { Consultorio } from '../../consultorio/entities/consultorio.entity.js';
 
 @Entity('NUTRIOLOGO')
 export class Nutriologo extends AuditoriaBase {

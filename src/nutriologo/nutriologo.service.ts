@@ -1,9 +1,9 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Nutriologo } from './entities/nutriologo.entity';
-import { CreateNutriologoDto } from './dto/create-nutriologo.dto';
-import { UpdateNutriologoDto } from './dto/update-nutriologo.dto';
+import { Nutriologo } from './entities/nutriologo.entity.js';
+import { CreateNutriologoDto } from './dto/create-nutriologo.dto.js';
+import { UpdateNutriologoDto } from './dto/update-nutriologo.dto.js';
 
 @Injectable()
 export class NutriologoService {

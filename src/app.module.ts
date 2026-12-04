@@ -1,36 +1,55 @@
 import { Module } from '@nestjs/common';
-import {TypeOrmModule} from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { Tipo } from './tipo/entities/tipo.entity.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { AlimentosModule } from './alimentos/alimentos.module.js';
+import { CatAlimentoModule } from './cat-alimento/cat-alimento.module.js';
+import { ConsultasModule } from './consultas/consultas.module.js';
+import { ConsultorioModule } from './consultorio/consultorio.module.js';
+import { NutriologoModule } from './nutriologo/nutriologo.module.js';
+import { PacienteModule } from './paciente/paciente.module.js';
+import { PlanAliModule } from './planes_ali/plan-ali.module.js';
+import { PlanesModule } from './planes/planes.module.js';
+import { SeguimientoModule } from './seguimiento/seguimiento.module.js';
 import { TipoModule } from './tipo/tipo.module.js';
+import { UsuariosModule } from './usuarios/usuarios.module.js';
 
 @Module({
-  imports:[
-    ConfigModule.forRoot({isGlobal:true}),
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
     TypeOrmModule.forRootAsync({
-      imports:[ConfigModule],
-      inject:[ConfigService],
-      useFactory:(config:ConfigService)=>{
-        const tnsAdmin=config.get<string>('TNS_ADMIN');
-        return{
-          type:'oracle',
-          connectString:config.get<string>('DB_CONNECT_STRING'),
-          username:config.get<string>('DB_USER'),
-          password:config.get<string>('DB_PASSWORD'),
-          entities:[Tipo],
-          synchronize:false,
-          logging:true,
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
+        const tnsAdmin = config.get<string>('TNS_ADMIN');
+        return {
+          type: 'oracle',
+          connectString: config.get<string>('DB_CONNECT_STRING'),
+          username: config.get<string>('DB_USER'),
+          password: config.get<string>('DB_PASSWORD'),
+          autoLoadEntities: true, // carga las entidades de cada forFeature()
+          synchronize: false,
+          logging: true,
           ...(tnsAdmin && {
-            extra:{
-              configDir:tnsAdmin,
-              walletLocation:tnsAdmin,
-              walletPassword:config.get<string>('WALLET_PASSWORD'),
+            extra: {
+              configDir: tnsAdmin,
+              walletLocation: tnsAdmin,
+              walletPassword: config.get<string>('WALLET_PASSWORD'),
             },
           }),
         };
       },
     }),
-    TipoModule
-  ]
+    AlimentosModule,
+    CatAlimentoModule,
+    ConsultasModule,
+    ConsultorioModule,
+    NutriologoModule,
+    PacienteModule,
+    PlanAliModule,
+    PlanesModule,
+    SeguimientoModule,
+    TipoModule,
+    UsuariosModule,
+  ],
 })
 export class AppModule {}

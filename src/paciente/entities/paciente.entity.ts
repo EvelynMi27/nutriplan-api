@@ -1,6 +1,6 @@
 import { Column, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { AuditoriaBase } from '../../base.entity.js';
-import { Usuario } from '../../usuarios/entities/usuario,entity.js';
+import { Usuario } from '../../usuarios/entities/usuario.entity.js';
 
 @Entity('PACIENTE')
 export class Paciente extends AuditoriaBase {

@@ -1,9 +1,9 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { CatAlimento } from './entities/cat-alimento.entity';
-import { CreateCatAlimentoDto } from './dto/create-cat-alimento.dto';
-import { UpdateCatAlimentoDto } from './dto/update-cat-alimento.dto';
+import { CatAlimento } from './entities/cat-alimento.entity.js';
+import { CreateCatAlimentoDto } from './dto/create-cat-alimento.dto.js';
+import { UpdateCatAlimentoDto } from './dto/update-cat-alimento.dto.js';
 
 @Injectable()
 export class CatAlimentoService {

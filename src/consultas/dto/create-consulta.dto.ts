@@ -1,6 +1,6 @@
 import { Type } from 'class-transformer';
 import { IsDate, IsEnum, IsInt, IsOptional, IsString } from 'class-validator';
-import { EstadoConsulta, TipoConsulta } from '../entities/consulta.entity';
+import { EstadoConsulta, TipoConsulta } from '../entities/consulta.entity.js';
 
 export class CreateConsultaDto {
   @Type(() => Number)

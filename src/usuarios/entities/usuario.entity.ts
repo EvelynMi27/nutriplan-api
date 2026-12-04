@@ -1,5 +1,5 @@
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
-import { AuditoriaBase } from '../../common/entities/auditoria-base.entity';
+import { AuditoriaBase } from '../../base.entity.js';
 
 @Entity('USUARIOS')
 export class Usuario extends AuditoriaBase {

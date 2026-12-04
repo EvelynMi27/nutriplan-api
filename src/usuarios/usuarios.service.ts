@@ -1,6 +1,5 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-// @ts-ignore bcrypt declarations are not available in this project
 import * as bcrypt from 'bcrypt';
 import { Repository } from 'typeorm';
 import { Usuario } from './entities/usuario.entity.js';

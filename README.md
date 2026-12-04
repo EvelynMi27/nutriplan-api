@@ -27,7 +27,7 @@ API REST en **NestJS** con **TypeORM** y el driver **oracledb** (modo thin) que 
    | `WALLET_PASSWORD` | Contraseña que pusiste al descargar la wallet |
    | `PORT` | Puerto de la API (3000 por defecto) |
 
-4. **Crea las tablas y los datos de ejemplo** ejecutando [`database/nutriplan.sql`](database/nutriplan.sql) en la base (SQL Developer, SQL Developer Web o SQLcl).
+4. **Crea las tablas y los datos de ejemplo** ejecutando [`database/nutriplan.sql`](database/nutriplan.sql) en la base (SQL Developer, SQL Developer Web o SQLcl). Si los datos se cargaron con el `ID` escrito a mano, ejecuta también [`database/fix-identity.sql`](database/fix-identity.sql); si no, los `POST` fallan con `ORA-00001` porque el contador IDENTITY se queda atrás.
 5. **Instala las dependencias:**
 
    ```powershell

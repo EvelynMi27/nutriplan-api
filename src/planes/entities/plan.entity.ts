@@ -39,10 +39,10 @@ export class Plan extends AuditoriaBase {
   @JoinColumn({ name: 'ID_PA' })
   paciente: Paciente;
 
-  @Column({ name: 'FECHA_INI', type: 'date', nullable: true })
+  @Column({ name: 'FECHA_INI', type: 'date', nullable: true, utc: true })
   fechaIni?: Date;
 
-  @Column({ name: 'FECHA_FIN', type: 'date', nullable: true })
+  @Column({ name: 'FECHA_FIN', type: 'date', nullable: true, utc: true })
   fechaFin?: Date;
 
   @Column({ name: 'OBJETIVO', type: 'varchar2', length: 255, nullable: true })

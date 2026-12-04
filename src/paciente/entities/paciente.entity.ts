@@ -14,7 +14,7 @@ export class Paciente extends AuditoriaBase {
   @JoinColumn({ name: 'ID_USR' })
   usuario: Usuario;
 
-  @Column({ name: 'FECHA_NAC', type: 'date', nullable: true })
+  @Column({ name: 'FECHA_NAC', type: 'date', nullable: true, utc: true })
   fechaNac?: Date;
 
   @Column({ name: 'SEXO', type: 'char', length: 1, nullable: true })

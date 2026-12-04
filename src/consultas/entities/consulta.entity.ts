@@ -36,7 +36,7 @@ export class Consulta extends AuditoriaBase {
   @JoinColumn({ name: 'ID_NU' })
   nutriologo: Nutriologo;
 
-  @Column({ name: 'FECHA_HORA', type: 'date' })
+  @Column({ name: 'FECHA_HORA', type: 'timestamp' }) // timestamp para conservar la hora (en Oracle la columna es DATE)
   fechaHora: Date;
 
   @Column({ name: 'TIPO', type: 'varchar2', length: 20 })

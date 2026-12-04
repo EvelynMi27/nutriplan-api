@@ -14,7 +14,7 @@ export class Seguimiento extends AuditoriaBase {
   @JoinColumn({ name: 'ID_PLAN' })
   plan: Plan;
 
-  @Column({ name: 'FECHA_MED', type: 'date' })
+  @Column({ name: 'FECHA_MED', type: 'date', utc: true })
   fechaMed: Date;
 
   @Column({ name: 'PESO', type: 'number', precision: 5, scale: 2, nullable: true })

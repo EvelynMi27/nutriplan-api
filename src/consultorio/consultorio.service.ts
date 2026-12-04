@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { CreateConsultorioDto } from './dto/create-consultorio.dto.js';
 import { UpdateConsultorioDto } from './dto/update-consultorio.dto.js';
 import { Consultorio, ConsultorioStatus } from './entities/consultorio.entity.js';
+import { toConsultorioResponse } from './consultorio.mapper.js';
 
 @Injectable()
 export class ConsultorioService {
@@ -12,37 +13,44 @@ export class ConsultorioService {
     private readonly repo: Repository<Consultorio>,
   ) {}
 
-  create(dto: CreateConsultorioDto): Promise<Consultorio> {
-    return this.repo.save(this.repo.create(dto));
+  async create(dto: CreateConsultorioDto) {
+    return toConsultorioResponse(await this.repo.save(this.repo.create(dto)));
   }
 
-  findAll(): Promise<Consultorio[]> {
-    return this.repo.find({
+  async findAll() {
+    const filas = await this.repo.find({
       where: { status: ConsultorioStatus.ACTIVO },
       order: { id: 'ASC' },
     });
+    return filas.map(toConsultorioResponse);
   }
 
-  async findOne(id: number): Promise<Consultorio> {
-    const consultorio = await this.repo.findOneBy({ id });
+  async findOne(id: number) {
+    return toConsultorioResponse(await this.findEntity(id));
+  }
+
+  // Devuelve la entidad activa; solo para uso interno del service
+  private async findEntity(id: number) {
+    const consultorio = await this.repo.findOneBy({ id, status: ConsultorioStatus.ACTIVO });
     if (!consultorio) {
       throw new NotFoundException(`Consultorio ${id} no encontrado`);
     }
     return consultorio;
   }
 
-  async update(id: number, dto: UpdateConsultorioDto): Promise<Consultorio> {
-    const consultorio = await this.findOne(id);
+  async update(id: number, dto: UpdateConsultorioDto) {
+    const consultorio = await this.findEntity(id);
     this.repo.merge(consultorio, dto, { feMod: new Date() });
-    return this.repo.save(consultorio);
+    return toConsultorioResponse(await this.repo.save(consultorio));
   }
 
   // Borrado lógico: STATUS = 'X'
-  async remove(id: number, usrMod?: number): Promise<Consultorio> {
-    const consultorio = await this.findOne(id);
+  async remove(id: number, usrMod?: number) {
+    const consultorio = await this.findEntity(id);
     consultorio.status = ConsultorioStatus.INACTIVO;
     consultorio.feMod = new Date();
     if (usrMod) consultorio.usrMod = usrMod;
-    return this.repo.save(consultorio);
+    await this.repo.save(consultorio);
+    return { message: `Consultorio ${id} dado de baja` };
   }
 }

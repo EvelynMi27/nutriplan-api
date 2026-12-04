@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { Nutriologo } from './entities/nutriologo.entity.js';
 import { CreateNutriologoDto } from './dto/create-nutriologo.dto.js';
 import { UpdateNutriologoDto } from './dto/update-nutriologo.dto.js';
+import { toNutriologoResponse } from './nutriologo.mapper.js';
 
 @Injectable()
 export class NutriologoService {
@@ -31,18 +32,25 @@ export class NutriologoService {
 
   async create(dto: CreateNutriologoDto) {
     await this.validarUnicos(dto);
-    return this.repo.save(this.repo.create(dto));
+    return toNutriologoResponse(await this.repo.save(this.repo.create(dto)));
   }
 
-  findAll() {
-    return this.repo.find({ where: { status: 'O' }, relations: this.relations });
+  async findAll() {
+    const filas = await this.repo.find({ where: { status: 'O' }, relations: this.relations });
+    return filas.map(toNutriologoResponse);
   }
 
-  findByConsultorio(idCon: number) {
-    return this.repo.find({ where: { idCon, status: 'O' }, relations: this.relations });
+  async findByConsultorio(idCon: number) {
+    const filas = await this.repo.find({ where: { idCon, status: 'O' }, relations: this.relations });
+    return filas.map(toNutriologoResponse);
   }
 
   async findOne(id: number) {
+    return toNutriologoResponse(await this.findEntity(id));
+  }
+
+  // Devuelve la entidad; solo para uso interno del service
+  private async findEntity(id: number) {
     const nutriologo = await this.repo.findOne({
       where: { id, status: 'O' },
       relations: this.relations,
@@ -52,14 +60,15 @@ export class NutriologoService {
   }
 
   async update(id: number, dto: UpdateNutriologoDto) {
+    await this.findEntity(id); // 404 si no existe o está dado de baja
     await this.validarUnicos(dto, id);
     const nutriologo = await this.repo.preload({ id, ...dto, feMod: new Date() });
     if (!nutriologo) throw new NotFoundException(`Nutriólogo ${id} no encontrado`);
-    return this.repo.save(nutriologo);
+    return toNutriologoResponse(await this.repo.save(nutriologo));
   }
 
   async remove(id: number, usrMod?: number) {
-    const nutriologo = await this.findOne(id);
+    const nutriologo = await this.findEntity(id);
     nutriologo.status = 'X';
     nutriologo.feMod = new Date();
     if (usrMod) nutriologo.usrMod = usrMod;

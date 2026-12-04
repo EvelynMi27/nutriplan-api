@@ -1,6 +1,6 @@
-// Resumen de entidades relacionadas (usuario, nutriólogo, tipo, alimento).
+// Resumen de entidades relacionadas (usuario, nutriólogo, tipo, alimento, consultorio).
 // Es una lista blanca: lo que no esté aquí (password, auditoría, etc.) nunca sale en la API.
-const CAMPOS_PUBLICOS = ['id', 'nombre', 'apellidos', 'correo', 'email'] as const;
+const CAMPOS_PUBLICOS = ['id', 'nombre', 'apellido', 'correo', 'cedula', 'especialidad'] as const;
 
 export type ResumenDto = Partial<Record<(typeof CAMPOS_PUBLICOS)[number], unknown>>;
 

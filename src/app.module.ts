@@ -9,9 +9,13 @@ import { NutriologoModule } from './nutriologo/nutriologo.module.js';
 import { PacienteModule } from './paciente/paciente.module.js';
 import { PlanAliModule } from './planes_ali/plan-ali.module.js';
 import { PlanesModule } from './planes/planes.module.js';
+import { RestriccionModule } from './restriccion/restriccion.module.js';
+import { RolModule } from './rol/rol.module.js';
 import { SeguimientoModule } from './seguimiento/seguimiento.module.js';
 import { TipoModule } from './tipo/tipo.module.js';
+import { TpoRestModule } from './tpo-rest/tpo-rest.module.js';
 import { UsuariosModule } from './usuarios/usuarios.module.js';
+import { UsrRolModule } from './usr-rol/usr-rol.module.js';
 
 @Module({
   imports: [
@@ -47,9 +51,13 @@ import { UsuariosModule } from './usuarios/usuarios.module.js';
     PacienteModule,
     PlanAliModule,
     PlanesModule,
+    RestriccionModule,
+    RolModule,
     SeguimientoModule,
     TipoModule,
+    TpoRestModule,
     UsuariosModule,
+    UsrRolModule,
   ],
 })
 export class AppModule {}

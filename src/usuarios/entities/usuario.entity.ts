@@ -3,7 +3,7 @@ import { AuditoriaBase } from '../../base.entity.js';
 
 @Entity('USUARIOS')
 export class Usuario extends AuditoriaBase {
-  @PrimaryGeneratedColumn({ name: 'ID' })
+  @PrimaryGeneratedColumn('identity', { name: 'ID' })
   id: number;
 
   @Column({ name: 'NOMBRE', type: 'varchar2', length: 50 })

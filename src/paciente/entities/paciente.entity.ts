@@ -4,7 +4,7 @@ import { Usuario } from '../../usuarios/entities/usuario.entity.js';
 
 @Entity('PACIENTE')
 export class Paciente extends AuditoriaBase {
-  @PrimaryGeneratedColumn({ name: 'ID' })
+  @PrimaryGeneratedColumn('identity', { name: 'ID' })
   id: number;
 
   @Column({ name: 'ID_USR', type: 'number', unique: true })

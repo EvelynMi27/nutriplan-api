@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { SeguimientoService } from './seguimiento.service.js';
 import { CreateSeguimientoDto } from './dto/create-seguimiento.dto.js';
-import { UpdateSeguimientoDto } from './dto/update-seguimiento.sto.js';
+import { UpdateSeguimientoDto } from './dto/update-seguimiento.dto.js';
 
 @Controller('seguimientos')
 export class SeguimientoController {

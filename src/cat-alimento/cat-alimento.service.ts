@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { CatAlimento } from './entities/cat-alimento.entity.js';
 import { CreateCatAlimentoDto } from './dto/create-cat-alimento.dto.js';
 import { UpdateCatAlimentoDto } from './dto/update-cat-alimento.dto.js';
+import { toCatAlimentoResponse } from './cat-alimento.mapper.js';
 
 @Injectable()
 export class CatAlimentoService {
@@ -21,14 +22,19 @@ export class CatAlimentoService {
 
   async create(dto: CreateCatAlimentoDto) {
     await this.validarNombreLibre(dto.nombre);
-    return this.repo.save(this.repo.create(dto));
+    return toCatAlimentoResponse(await this.repo.save(this.repo.create(dto)));
   }
 
-  findAll() {
-    return this.repo.find({ order: { nombre: 'ASC' } });
+  async findAll() {
+    const filas = await this.repo.find({ order: { nombre: 'ASC' } });
+    return filas.map(toCatAlimentoResponse);
   }
 
   async findOne(id: number) {
+    return toCatAlimentoResponse(await this.findEntity(id));
+  }
+
+  private async findEntity(id: number) {
     const categoria = await this.repo.findOne({ where: { id } });
     if (!categoria) throw new NotFoundException(`Categoría ${id} no encontrada`);
     return categoria;
@@ -38,12 +44,12 @@ export class CatAlimentoService {
     if (dto.nombre) await this.validarNombreLibre(dto.nombre, id);
     const categoria = await this.repo.preload({ id, ...dto });
     if (!categoria) throw new NotFoundException(`Categoría ${id} no encontrada`);
-    return this.repo.save(categoria);
+    return toCatAlimentoResponse(await this.repo.save(categoria));
   }
 
   // Esta tabla no tiene STATUS, el borrado es físico
   async remove(id: number) {
-    const categoria = await this.findOne(id);
+    const categoria = await this.findEntity(id);
     try {
       await this.repo.remove(categoria);
     } catch (error: any) {

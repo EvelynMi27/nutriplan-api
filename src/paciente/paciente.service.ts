@@ -43,6 +43,7 @@ export class PacienteService {
   }
 
   async update(id: number, dto: UpdatePacienteDto) {
+    await this.findEntity(id); // 404 si no existe o está dado de baja
     const paciente = await this.repo.preload({ id, ...dto, feMod: new Date() });
     if (!paciente) throw new NotFoundException(`Paciente ${id} no encontrado`);
     return toPacienteResponse(await this.repo.save(paciente));

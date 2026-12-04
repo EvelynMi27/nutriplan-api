@@ -12,7 +12,7 @@ export enum Comida {
 
 @Entity('PLAN_ALI')
 export class PlanAli {
-  @PrimaryGeneratedColumn({ name: 'ID' })
+  @PrimaryGeneratedColumn('identity', { name: 'ID' })
   id: number;
 
   @Column({ name: 'ID_PLAN', type: 'number' })

@@ -4,7 +4,7 @@ import { CatAlimento } from '../../cat-alimento/entities/cat-alimento.entity.js'
 
 @Entity('ALIMENTOS')
 export class Alimento extends AuditoriaBase {
-  @PrimaryGeneratedColumn({ name: 'ID' })
+  @PrimaryGeneratedColumn('identity', { name: 'ID' })
   id: number;
 
   @Column({ name: 'ID_CAT', type: 'number' })

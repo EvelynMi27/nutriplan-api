@@ -5,6 +5,7 @@ export function mockRepo() {
   const qb = {
     innerJoinAndSelect: vi.fn().mockReturnThis(),
     where: vi.fn().mockReturnThis(),
+    andWhere: vi.fn().mockReturnThis(),
     orderBy: vi.fn().mockReturnThis(),
     addOrderBy: vi.fn().mockReturnThis(),
     getMany: vi.fn(),

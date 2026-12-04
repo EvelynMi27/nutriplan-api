@@ -1,132 +1,130 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# NutriPlan API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API REST en **NestJS** con **TypeORM** y el driver **oracledb** (modo thin) que se conecta a la Autonomous Database de Oracle del proyecto por **VPN + wallet (mTLS)**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Requisitos
 
-## Description
+- Node.js 20.6 o superior
+- Acceso a la VPN de la asignatura
+- La wallet de la base de datos (zip descargado de Oracle Cloud)
+- No se necesita Oracle Instant Client: `oracledb` trabaja en modo thin
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Instalación y ejecución
 
-## Project setup
+1. **Conéctate a la VPN** de la asignatura. Sin VPN la base no responde.
+2. **Descomprime la wallet** en una carpeta local fuera del repositorio, por ejemplo `C:\oracle\wallets\Wallet_MIBD`.
+3. **Crea el archivo `.env`** a partir de `.env.example`:
 
-```bash
-$ npm install
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+   | Variable | Qué poner |
+   |---|---|
+   | `DB_USER` / `DB_PASSWORD` | Usuario y contraseña de la base |
+   | `DB_CONNECT_STRING` | Alias del `tnsnames.ora` de la wallet (por ejemplo `mibd_high`) |
+   | `TNS_ADMIN` | Ruta de la carpeta donde descomprimiste la wallet |
+   | `WALLET_PASSWORD` | Contraseña que pusiste al descargar la wallet |
+   | `PORT` | Puerto de la API (3000 por defecto) |
+
+4. **Crea las tablas y los datos de ejemplo** ejecutando [`database/nutriplan.sql`](database/nutriplan.sql) en la base (SQL Developer, SQL Developer Web o SQLcl).
+5. **Instala las dependencias:**
+
+   ```powershell
+   npm install
+   ```
+
+6. **Prueba la conexión** (opcional):
+
+   ```powershell
+   npm run test:db
+   ```
+
+7. **Levanta la API en modo desarrollo:**
+
+   ```powershell
+   npm run start:dev
+   ```
+
+   La API queda en `http://localhost:3000`.
+
+> El `.env` real y la wallet **nunca** se suben al repositorio (`.env` está en `.gitignore`).
+
+## Configuración de la conexión
+
+La conexión está en [`src/app.module.ts`](src/app.module.ts):
+
+- `type: 'oracle'` con `connectString` = alias del tnsnames
+- `extra.configDir` y `extra.walletLocation` = `TNS_ADMIN`
+- `synchronize: false`: las tablas ya existen y **no** se generan desde el código
+- `autoLoadEntities: true`: cada módulo registra sus entidades con `TypeOrmModule.forFeature()`
+
+Las entidades usan los nombres exactos de tablas y columnas (en mayúsculas, como los guarda Oracle) y la llave primaria se declara con `@PrimaryGeneratedColumn('identity')`.
+
+## Endpoints
+
+Cada recurso tiene su CRUD completo: listar (`GET /recurso`), consultar por id (`GET /recurso/:id`), crear (`POST`), actualizar (`PATCH /recurso/:id`) y eliminar (`DELETE /recurso/:id`).
+
+| Recurso | Ruta | Tabla |
+|---|---|---|
+| Usuarios | `/usuarios` | `USUARIOS` |
+| Roles | `/roles` | `ROL` |
+| Roles de usuario | `/usr-rol` | `USR_ROL` |
+| Consultorios | `/consultorios` | `CONSULTORIO` |
+| Nutriólogos | `/nutriologos` | `NUTRIOLOGO` |
+| Pacientes | `/pacientes` | `PACIENTE` |
+| Tipos de plan | `/tipo-plan` | `TIPO` |
+| Restricciones | `/restricciones` | `RESTRICCION` |
+| Restricciones por tipo de plan | `/tpo-rest` | `TPO_REST` |
+| Categorías de alimento | `/cat-alimento` | `CAT_ALIMENTO` |
+| Alimentos | `/alimentos` | `ALIMENTOS` |
+| Planes | `/planes` | `PLANES` |
+| Alimentos del plan | `/plan-ali` | `PLAN_ALI` |
+| Consultas | `/consultas` | `CONSULTAS` |
+| Seguimiento | `/seguimientos` | `SEGUIMIENTO` |
+
+En las tablas con columna `STATUS`, `DELETE` hace una baja lógica (`STATUS = 'X'`) y los listados solo muestran registros activos (`'O'`). `TIPO`, `ROL`, `CAT_ALIMENTO`, `USR_ROL`, `TPO_REST` y `PLAN_ALI` no tienen `STATUS`, así que su borrado es físico; si el registro está en uso responde `409`. En `USR_ROL` y `TPO_REST`, repetir un par ya asignado responde `409` y mandar un id que no existe responde `400`.
+
+## Peticiones con INNER JOIN
+
+Están en la capa de services y usan `createQueryBuilder().innerJoinAndSelect()`:
+
+| Endpoint | Service | Tablas combinadas |
+|---|---|---|
+| `GET /planes`, `/planes/paciente/:idPa`, `/planes/nutriologo/:idNu` | `PlanesService` | `PLANES` ⋈ `PACIENTE` ⋈ `NUTRIOLOGO` ⋈ `TIPO` |
+| `GET /consultas`, `/consultas/paciente/:idPa`, `/consultas/nutriologo/:idNu` | `ConsultasService` | `CONSULTAS` ⋈ `PACIENTE` ⋈ `NUTRIOLOGO` |
+| `GET /pacientes`, `/pacientes/:id` | `PacienteService` | `PACIENTE` ⋈ `USUARIOS` |
+| `GET /plan-ali`, `/plan-ali/plan/:idPlan` | `PlanAliService` | `PLAN_ALI` ⋈ `PLANES` ⋈ `ALIMENTOS` |
+| `GET /seguimientos`, `/seguimientos/:id` | `SeguimientoService` | `SEGUIMIENTO` ⋈ `PLANES` |
+| `GET /usr-rol`, `/usr-rol/usuario/:idUsr`, `/usr-rol/rol/:idRol`, `/usr-rol/:id` | `UsrRolService` | `USR_ROL` ⋈ `USUARIOS` ⋈ `ROL` |
+| `GET /tpo-rest`, `/tpo-rest/tipo/:idTipo`, `/tpo-rest/restriccion/:idRes`, `/tpo-rest/:id` | `TpoRestService` | `TPO_REST` ⋈ `RESTRICCION` ⋈ `TIPO` |
+
+## Mappers (entidad → DTO)
+
+Cada módulo tiene un `*.mapper.ts` que convierte la entidad en el objeto de respuesta. La API nunca devuelve la contraseña (`PASSW`) ni las columnas de auditoría (`USR_CREA`, `FE_CREA`, `USR_MOD`, `FE_MOD`, `STATUS`). Las relaciones se resumen con `toResumen()` ([`src/common/resumen.mapper.ts`](src/common/resumen.mapper.ts)), que usa una lista blanca de campos.
+
+## Pruebas
+
+```powershell
+npm test
 ```
 
-## Compile and run the project
+Las pruebas (Vitest) están junto a cada service como `*.service.spec.ts`. Cubren cada petición con INNER JOIN con un caso de éxito y uno de error, y verifican que la respuesta no incluya columnas internas. No necesitan conexión a la base: el repositorio de TypeORM se reemplaza por un mock.
 
-```bash
-# development
-$ npm run start
+## Estructura
 
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
 ```
-
-## Run tests
-
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+src/
+├─ app.module.ts          ← conexión TypeORM (oracle + wallet)
+├─ base.entity.ts         ← columnas de auditoría compartidas
+├─ common/                ← mapper de resumen y utilidades de prueba
+└─ <recurso>/
+   ├─ entities/           ← entidad TypeORM
+   ├─ dto/                ← DTOs de entrada y de respuesta
+   ├─ <recurso>.controller.ts
+   ├─ <recurso>.service.ts
+   ├─ <recurso>.mapper.ts
+   └─ <recurso>.service.spec.ts
+database/nutriplan.sql    ← creación de tablas y datos de ejemplo
+test-db.js                ← prueba rápida de conexión (npm run test:db)
 ```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
-
-```bash
-$ npx @nestjs/observe link
-```
-
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
-
-Or do it by hand:
-
-```bash
-$ npm install @nestjs/observe
-```
-
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).

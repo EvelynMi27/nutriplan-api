@@ -16,7 +16,7 @@ export enum ConsultorioStatus {
 // Oracle guarda en MAYÚSCULAS los nombres creados sin comillas
 @Entity({ name: 'CONSULTORIO' })
 export class Consultorio {
-  @PrimaryGeneratedColumn({ name: 'ID', type: 'number' })
+  @PrimaryGeneratedColumn('identity', { name: 'ID' })
   id: number;
 
   @Column({ name: 'NOMBRE', type: 'varchar2', length: 50 })

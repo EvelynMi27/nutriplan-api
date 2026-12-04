@@ -15,7 +15,7 @@ export enum EstadoPlan {
 
 @Entity('PLANES')
 export class Plan extends AuditoriaBase {
-  @PrimaryGeneratedColumn({ name: 'ID' })
+  @PrimaryGeneratedColumn('identity', { name: 'ID' })
   id: number;
 
   @Column({ name: 'ID_NU', type: 'number' })

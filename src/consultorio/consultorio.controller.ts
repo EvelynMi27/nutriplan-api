@@ -7,6 +7,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { ConsultorioService } from './consultorio.service.js';
 import { CreateConsultorioDto } from './dto/create-consultorio.dto.js';
@@ -40,7 +41,10 @@ export class ConsultorioController {
   }
 
   @Delete(':id')
-  remove(@Param('id', ParseIntPipe) id: number) {
-    return this.service.remove(id);
+  remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('usrMod', new ParseIntPipe({ optional: true })) usrMod?: number,
+  ) {
+    return this.service.remove(id, usrMod);
   }
 }

@@ -1,4 +1,3 @@
-import { InvalidMiddlewareConfigurationException } from "@nestjs/core/errors/exceptions/invalid-middleware-configuration.exception.js";
 import { IsString, IsNotEmpty, Length, IsOptional, MaxLength } from "class-validator";
 
 export class CreateTipoDto{

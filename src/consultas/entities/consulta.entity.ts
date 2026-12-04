@@ -19,7 +19,7 @@ export enum EstadoConsulta {
 
 @Entity('CONSULTAS')
 export class Consulta extends AuditoriaBase {
-  @PrimaryGeneratedColumn({ name: 'ID' })
+  @PrimaryGeneratedColumn('identity', { name: 'ID' })
   id: number;
 
   @Column({ name: 'ID_PA', type: 'number' })

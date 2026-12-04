@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Seguimiento } from './entities/seguimiento.entity.js';
 import { CreateSeguimientoDto } from './dto/create-seguimiento.dto.js';
-import { UpdateSeguimientoDto } from './dto/update-seguimiento.sto.js';
+import { UpdateSeguimientoDto } from './dto/update-seguimiento.dto.js';
 import { toSeguimientoResponse } from './seguimiento.mapper.js';
 
 @Injectable()
@@ -52,6 +52,7 @@ export class SeguimientoService {
   }
 
   async update(id: number, dto: UpdateSeguimientoDto) {
+    await this.findEntity(id); // 404 si no existe o está dado de baja
     const seg = await this.repo.preload({ id, ...dto, feMod: new Date() });
     if (!seg) throw new NotFoundException(`Seguimiento ${id} no encontrado`);
     return toSeguimientoResponse(await this.repo.save(seg));

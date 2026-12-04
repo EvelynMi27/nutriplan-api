@@ -61,6 +61,7 @@ export class ConsultasService {
   }
 
   async update(id: number, dto: UpdateConsultaDto) {
+    await this.findEntity(id); // 404 si no existe o está dado de baja
     const consulta = await this.repo.preload({ id, ...dto, feMod: new Date() });
     if (!consulta) throw new NotFoundException(`Consulta ${id} no encontrada`);
     return toConsultaResponse(await this.repo.save(consulta));

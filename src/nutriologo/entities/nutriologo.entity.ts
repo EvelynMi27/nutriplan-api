@@ -5,7 +5,7 @@ import { Consultorio } from '../../consultorio/entities/consultorio.entity.js';
 
 @Entity('NUTRIOLOGO')
 export class Nutriologo extends AuditoriaBase {
-  @PrimaryGeneratedColumn({ name: 'ID' })
+  @PrimaryGeneratedColumn('identity', { name: 'ID' })
   id: number;
 
   @Column({ name: 'ID_USR', type: 'number', unique: true })

@@ -4,7 +4,7 @@ import { Plan } from '../../planes/entities/plan.entity.js';
 
 @Entity('SEGUIMIENTO')
 export class Seguimiento extends AuditoriaBase {
-  @PrimaryGeneratedColumn({ name: 'ID' })
+  @PrimaryGeneratedColumn('identity', { name: 'ID' })
   id: number;
 
   @Column({ name: 'ID_PLAN', type: 'number' })

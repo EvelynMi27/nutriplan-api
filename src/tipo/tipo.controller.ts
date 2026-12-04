@@ -1,6 +1,6 @@
 import { CreateTipoDto } from "./dto/create-tipo.dto.js";
 import { UpdateTipoDto } from "./dto/update-tipo.dto.js";
-import { TipoService } from "./mision.service.js";
+import { TipoService } from "./tipo.service.js";
 import { Controller, ParseIntPipe } from "@nestjs/common";
 import {Post, Body, Get, Patch, Delete, Param} from "@nestjs/common";
 

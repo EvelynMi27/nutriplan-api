@@ -4,48 +4,58 @@ import { Repository } from 'typeorm';
 import { Consulta } from './entities/consulta.entity.js';
 import { CreateConsultaDto } from './dto/create-consulta.dto.js';
 import { UpdateConsultaDto } from './dto/update-consulta.dto.js';
+import { toConsultaResponse } from './consulta.mapper.js';
 
 @Injectable()
 export class ConsultasService {
-  private readonly relations = { paciente: true, nutriologo: true };
-
   constructor(
     @InjectRepository(Consulta) private readonly repo: Repository<Consulta>,
   ) {}
 
-  create(dto: CreateConsultaDto) {
-    return this.repo.save(this.repo.create(dto));
+  async create(dto: CreateConsultaDto) {
+    return toConsultaResponse(await this.repo.save(this.repo.create(dto)));
   }
 
-  findAll() {
-    return this.repo.find({
-      where: { status: 'O' },
-      relations: this.relations,
-      order: { fechaHora: 'ASC' },
-    });
+  private query() {
+    return this.repo
+      .createQueryBuilder('c')
+      .innerJoinAndSelect('c.paciente', 'paciente')
+      .innerJoinAndSelect('c.nutriologo', 'nutriologo');
   }
 
-  findByPaciente(idPa: number) {
-    return this.repo.find({
-      where: { idPa, status: 'O' },
-      relations: this.relations,
-      order: { fechaHora: 'ASC' },
-    });
+  async findAll() {
+    const filas = await this.query()
+      .where('c.status = :status', { status: 'O' })
+      .orderBy('c.fechaHora', 'ASC')
+      .getMany();
+    return filas.map(toConsultaResponse);
   }
 
-  findByNutriologo(idNu: number) {
-    return this.repo.find({
-      where: { idNu, status: 'O' },
-      relations: this.relations,
-      order: { fechaHora: 'ASC' },
-    });
+  async findByPaciente(idPa: number) {
+    const filas = await this.query()
+      .where('c.idPa = :idPa AND c.status = :status', { status: 'O', idPa })
+      .orderBy('c.fechaHora', 'ASC')
+      .getMany();
+    return filas.map(toConsultaResponse);
+  }
+
+  async findByNutriologo(idNu: number) {
+    const filas = await this.query()
+      .where('c.idNu = :idNu AND c.status = :status', { status: 'O', idNu })
+      .orderBy('c.fechaHora', 'ASC')
+      .getMany();
+    return filas.map(toConsultaResponse);
   }
 
   async findOne(id: number) {
-    const consulta = await this.repo.findOne({
-      where: { id, status: 'O' },
-      relations: this.relations,
-    });
+    return toConsultaResponse(await this.findEntity(id));
+  }
+
+  // Devuelve la entidad; solo para uso interno del service
+  private async findEntity(id: number) {
+    const consulta = await this.query()
+      .where('c.id = :id AND c.status = :status', { id, status: 'O' })
+      .getOne();
     if (!consulta) throw new NotFoundException(`Consulta ${id} no encontrada`);
     return consulta;
   }
@@ -53,11 +63,11 @@ export class ConsultasService {
   async update(id: number, dto: UpdateConsultaDto) {
     const consulta = await this.repo.preload({ id, ...dto, feMod: new Date() });
     if (!consulta) throw new NotFoundException(`Consulta ${id} no encontrada`);
-    return this.repo.save(consulta);
+    return toConsultaResponse(await this.repo.save(consulta));
   }
 
   async remove(id: number, usrMod?: number) {
-    const consulta = await this.findOne(id);
+    const consulta = await this.findEntity(id);
     consulta.status = 'X';
     consulta.feMod = new Date();
     if (usrMod) consulta.usrMod = usrMod;

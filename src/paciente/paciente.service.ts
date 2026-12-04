@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { Paciente } from './entities/paciente.entity.js';
 import { CreatePacienteDto } from './dto/create-paciente.dto.js';
 import { UpdatePacienteDto } from './dto/update-paciente.dto.js';
+import { toPacienteResponse } from './paciente.mapper.js';
 
 @Injectable()
 export class PacienteService {
@@ -11,19 +12,32 @@ export class PacienteService {
     @InjectRepository(Paciente) private readonly repo: Repository<Paciente>,
   ) {}
 
-  create(dto: CreatePacienteDto) {
-    return this.repo.save(this.repo.create(dto));
+  async create(dto: CreatePacienteDto) {
+    return toPacienteResponse(await this.repo.save(this.repo.create(dto)));
   }
 
-  findAll() {
-    return this.repo.find({ where: { status: 'O' }, relations: { usuario: true } });
+  private query() {
+    return this.repo
+      .createQueryBuilder('p')
+      .innerJoinAndSelect('p.usuario', 'usuario');
+  }
+
+  async findAll() {
+    const filas = await this.query()
+      .where('p.status = :status', { status: 'O' })
+      .getMany();
+    return filas.map(toPacienteResponse);
   }
 
   async findOne(id: number) {
-    const paciente = await this.repo.findOne({
-      where: { id, status: 'O' },
-      relations: { usuario: true },
-    });
+    return toPacienteResponse(await this.findEntity(id));
+  }
+
+  // Devuelve la entidad; solo para uso interno del service
+  private async findEntity(id: number) {
+    const paciente = await this.query()
+      .where('p.id = :id AND p.status = :status', { id, status: 'O' })
+      .getOne();
     if (!paciente) throw new NotFoundException(`Paciente ${id} no encontrado`);
     return paciente;
   }
@@ -31,11 +45,11 @@ export class PacienteService {
   async update(id: number, dto: UpdatePacienteDto) {
     const paciente = await this.repo.preload({ id, ...dto, feMod: new Date() });
     if (!paciente) throw new NotFoundException(`Paciente ${id} no encontrado`);
-    return this.repo.save(paciente);
+    return toPacienteResponse(await this.repo.save(paciente));
   }
 
   async remove(id: number, usrMod?: number) {
-    const paciente = await this.findOne(id);
+    const paciente = await this.findEntity(id);
     paciente.status = 'X';
     paciente.feMod = new Date();
     if (usrMod) paciente.usrMod = usrMod;
